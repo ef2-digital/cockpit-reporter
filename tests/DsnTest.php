@@ -17,3 +17,8 @@ it('keeps a port and a path', function () {
 it('refuses a DSN without a token', function (?string $dsn) {
     expect(Dsn::parse($dsn))->toBeNull();
 })->with([null, '', 'https://cockpit.example.com', 'not a dsn']);
+
+it('derives the deploys endpoint', function () {
+    expect(Dsn::parse('http://abc123@localhost:8080/monitor')->deploysEndpoint)
+        ->toBe('http://localhost:8080/monitor/api/deploys');
+});
