@@ -1,0 +1,54 @@
+# Cockpit reporter
+
+Reports the health of a Laravel app to Cockpit: scheduled tasks, queues, versions, services and a few configuration values. The app pushes a JSON report every minute, so it needs no public endpoint and works behind a firewall. When the reports stop, Cockpit knows the scheduler (or the server) is down.
+
+Requires PHP 8.2+ and Laravel 11 or newer.
+
+## Installation
+
+```bash
+composer require happy-horizon/cockpit-reporter
+```
+
+Copy the DSN from the project page in Cockpit into `.env`:
+
+```ini
+MONITORING_DSN=https://<token>@cockpit.example.com
+```
+
+That's it. The package schedules `php artisan cockpit:report` every minute, so the app's scheduler must run (`* * * * * php artisan schedule:run`). Every server and environment of the app uses the same DSN: Cockpit creates the environment from `APP_ENV` and `APP_URL` on its first report.
+
+Run `php artisan cockpit:report` by hand to check the connection.
+
+## Settings
+
+All optional:
+
+| Variable | Default | |
+| --- | --- | --- |
+| `MONITORING_QUEUES` | the default queue | Queues to report, as `connection:queue`, comma-separated. For example `redis:default,redis:emails`. |
+| `MONITORING_COMPOSER` | `composer` | The composer binary for the daily `composer audit`. The scheduler often has a minimal `PATH`, so use a full path when needed. |
+
+Publish the config file with `php artisan vendor:publish --tag=cockpit-reporter-config`.
+
+## What it reports
+
+Every minute:
+
+- **Scheduler:** every scheduled task with its last start, finish, duration and result, from Laravel's scheduled-task events.
+- **Queues:** per queue the pending jobs, when the oldest pending job was queued (Laravel 12+), and failed jobs; the latest failed jobs; Horizon status and supervisors when Horizon is installed.
+- **Runtime:** PHP version and extensions, Laravel, OS, database driver, version and connection count, Redis version, and the Node version the app asks for (`.nvmrc`, `engines` in `package.json`).
+- **Services:** whether the cache and Redis respond.
+- **Sentry:** whether a DSN is set, whether the SDK is installed, and the Sentry project ID.
+- **Configuration:** `APP_DEBUG`, Debugbar, the log channel, the queue connection and the mailer. Cockpit decides which values are a problem in which environment.
+
+Once a day: the packages from `composer.lock` and the result of `composer audit`.
+
+The payload is versioned (`"schema": 1`), so Cockpit keeps accepting reports from older versions of this package.
+
+## Tests
+
+```bash
+composer install
+vendor/bin/pest
+```
