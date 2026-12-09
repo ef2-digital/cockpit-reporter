@@ -58,11 +58,14 @@ class TaskHistory
      */
     public function failed(ScheduledTaskFailed $event): void
     {
-        $this->put($event->task, [
+        $runtime = $event->runtime ?? null;
+
+        $this->put($event->task, array_filter([
             'last_finished_at' => now()->toIso8601String(),
+            'duration_ms' => $runtime === null ? null : (int) round($runtime * 1000),
             'status' => 'failed',
             'message' => Str::limit($event->exception->getMessage(), 500),
-        ]);
+        ], fn ($value) => $value !== null));
     }
 
     public static function get(Event $task): array
