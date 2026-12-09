@@ -27,7 +27,10 @@ it('reports pending jobs, the oldest one and failed jobs', function () {
         'connection' => 'database',
         'queue' => 'default',
         'pending' => 2,
-        'oldest_pending_at' => '2026-01-01T12:00:00+00:00',
+        // Laravel 11 can't tell when the oldest pending job was queued...
+        'oldest_pending_at' => method_exists(Queue::connection('database'), 'creationTimeOfOldestPendingJob')
+            ? '2026-01-01T12:00:00+00:00'
+            : null,
         'failed' => 1,
     ]])
         ->and($report['failed_jobs']['count'])->toBe(1)
