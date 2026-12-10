@@ -50,5 +50,7 @@ The payload is versioned (`"schema": 1`), so Cockpit keeps accepting reports fro
 
 ```bash
 composer install
-vendor/bin/pest
+composer check
 ```
+
+`composer check` runs Pint (`composer lint` fixes the style), PHPStan with Larastan, and the Pest tests. CI runs the same on every push and pull request, with the tests on Laravel 11, 12 and 13.

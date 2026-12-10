@@ -2,6 +2,8 @@
 
 namespace HappyHorizon\Cockpit\Reporter\Collectors;
 
+use Sentry\Laravel\ServiceProvider;
+
 class Sentry
 {
     public function __invoke(): array
@@ -11,7 +13,7 @@ class Sentry
 
         return [
             'dsn_set' => $dsn !== '',
-            'sdk_installed' => class_exists(\Sentry\Laravel\ServiceProvider::class),
+            'sdk_installed' => class_exists(ServiceProvider::class),
             'project_id' => $path === '' ? null : basename($path),
         ];
     }

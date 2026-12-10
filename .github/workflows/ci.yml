@@ -1,0 +1,56 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    checks:
+        name: Pint and PHPStan
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php: '8.4'
+                  coverage: none
+
+            - run: composer install --no-interaction --no-progress
+
+            - run: composer lint:check
+
+            - run: composer analyse
+
+    tests:
+        name: PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }}
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { php: '8.2', laravel: '11', testbench: '9' }
+                    - { php: '8.3', laravel: '12', testbench: '10' }
+                    - { php: '8.5', laravel: '13', testbench: '11' }
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php: ${{ matrix.php }}
+                  coverage: none
+
+            # Each row pins its own Laravel version (composer.lock is not committed)...
+            - run: |
+                  composer require --no-update --no-interaction "illuminate/contracts:^${{ matrix.laravel }}.0" "orchestra/testbench:^${{ matrix.testbench }}.0"
+                  composer update --no-interaction --no-progress --with-all-dependencies
+
+            - run: composer test
