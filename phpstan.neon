@@ -13,3 +13,7 @@ parameters:
             identifier: function.alreadyNarrowedType
             path: src/Collectors/Queues.php
             count: 2
+        # Horizon is optional and not installed here, so its classes are unknown...
+        -
+            identifiers: [class.notFound, argument.templateType]
+            path: src/Collectors/Queues.php
