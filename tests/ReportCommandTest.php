@@ -47,6 +47,16 @@ it('sends the packages and composer audit once a day', function () {
         ->and($reports[1])->not->toHaveKeys(['packages', 'audit']);
 });
 
+it('skips composer audit when composer is turned off', function () {
+    config(['cockpit-reporter.composer' => false]);
+
+    $this->artisan('cockpit:report')->assertSuccessful();
+
+    Process::assertNothingRan();
+    Http::assertSent(fn (Request $request) => $request['audit'] === ['disabled' => true]
+        && array_key_exists('packages', $request->data()));
+});
+
 it('fails without a DSN', function () {
     config(['cockpit-reporter.dsn' => null]);
 

@@ -16,6 +16,7 @@ return [
 
     /*
      * The composer binary for the daily `composer audit`. The scheduler's PATH is often minimal, so set a full path if needed.
+     * False skips the audit, for servers without composer.
      */
     'composer' => env('MONITORING_COMPOSER', 'composer'),
 

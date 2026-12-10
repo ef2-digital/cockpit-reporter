@@ -9,6 +9,11 @@ class Audit
 {
     public function __invoke(): array
     {
+        // Sent rather than left out, so Cockpit drops the last audit instead of keeping it...
+        if (config('cockpit-reporter.composer') === false) {
+            return ['disabled' => true];
+        }
+
         $result = Process::path(base_path())
             ->timeout(120)
             ->run([config('cockpit-reporter.composer'), 'audit', '--locked', '--format=json', '--no-interaction']);
