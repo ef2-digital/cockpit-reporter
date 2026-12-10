@@ -27,8 +27,10 @@ class ReporterServiceProvider extends PackageServiceProvider
                 return;
             }
 
+            // Keeps reporting during `artisan down`, so Cockpit sees maintenance mode instead of a dead scheduler...
             $schedule->command(ReportCommand::class)
                 ->everyMinute()
+                ->evenInMaintenanceMode()
                 ->withoutOverlapping(5)
                 ->runInBackground();
         });

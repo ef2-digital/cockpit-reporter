@@ -72,8 +72,24 @@ it('fails when Cockpit refuses the report', function () {
     $this->artisan('cockpit:report')->assertFailed();
 });
 
-it('schedules itself every minute', function () {
-    $commands = collect(app(Schedule::class)->events())->pluck('command')->implode(' ');
+it('schedules itself every minute, even in maintenance mode', function () {
+    $task = collect(app(Schedule::class)->events())
+        ->first(fn ($task) => str_contains((string) $task->command, ReportCommand::NAME));
 
-    expect($commands)->toContain(ReportCommand::NAME);
+    expect($task->expression)->toBe('* * * * *')
+        ->and($task->runsInMaintenanceMode())->toBeTrue();
+});
+
+it('reports maintenance mode', function () {
+    app()->maintenanceMode()->activate([]);
+
+    $this->artisan('cockpit:report')->assertSuccessful();
+
+    app()->maintenanceMode()->deactivate();
+    $this->artisan('cockpit:report')->assertSuccessful();
+
+    $reports = Http::recorded()->map(fn ($pair) => $pair[0]->data());
+
+    expect($reports[0]['maintenance'])->toBeTrue()
+        ->and($reports[1]['maintenance'])->toBeFalse();
 });

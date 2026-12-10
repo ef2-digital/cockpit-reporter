@@ -16,7 +16,7 @@ Copy the DSN from the project page in Cockpit into `.env`:
 MONITORING_DSN=https://<token>@cockpit.example.com
 ```
 
-That's it. The package schedules `php artisan cockpit:report` every minute, so the app's scheduler must run (`* * * * * php artisan schedule:run`). Every server and environment of the app uses the same DSN: Cockpit creates the environment from `APP_ENV` and `APP_URL` on its first report.
+That's it. The package schedules `php artisan cockpit:report` every minute, so the app's scheduler must run (`* * * * * php artisan schedule:run`). It keeps running in maintenance mode, so Cockpit can tell `php artisan down` apart from a stopped scheduler. Every server and environment of the app uses the same DSN: Cockpit creates the environment from `APP_ENV` and `APP_URL` on its first report.
 
 Run `php artisan cockpit:report` by hand to check the connection.
 
@@ -35,6 +35,7 @@ Publish the config file with `php artisan vendor:publish --tag=cockpit-reporter-
 
 Every minute:
 
+- **Maintenance mode:** whether the app is down with `php artisan down`.
 - **Scheduler:** every scheduled task with its last start, finish, duration and result, from Laravel's scheduled-task events.
 - **Queues:** per queue the pending jobs, when the oldest pending job was queued (Laravel 12+), and failed jobs; the latest failed jobs; Horizon status and supervisors when Horizon is installed.
 - **Runtime:** PHP version and extensions, Laravel, OS, database driver, version and connection count, Redis version, and the Node version the app asks for (`.nvmrc`, `engines` in `package.json`).
