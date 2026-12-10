@@ -2,8 +2,11 @@
 
 namespace HappyHorizon\Cockpit\Reporter\Collectors;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\MySqlConnection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Str;
 use Throwable;
 
 class Runtime
@@ -36,15 +39,32 @@ class Runtime
         return $release['PRETTY_NAME'] ?? PHP_OS_FAMILY.' '.php_uname('r');
     }
 
+    /**
+     * Caught here rather than by the report, so a database that's down doesn't take the PHP and Laravel versions with it.
+     */
     private function database(): array
     {
-        $connection = DB::connection();
+        try {
+            $connection = DB::connection();
 
-        return [
-            'driver' => $connection->getDriverName(),
-            'version' => $connection->getServerVersion(),
-            'connections' => $connection->threadCount(),
-        ];
+            return [
+                'driver' => $this->driver($connection),
+                'version' => $connection->getServerVersion(),
+                'connections' => $connection->threadCount(),
+            ];
+        } catch (Throwable $exception) {
+            return ['error' => Str::limit($exception->getMessage(), 300)];
+        }
+    }
+
+    /**
+     * MariaDB behind the mysql driver: Laravel strips "MariaDB" from its server version, so name it here.
+     */
+    private function driver(Connection $connection): string
+    {
+        return $connection instanceof MySqlConnection && $connection->isMaria()
+            ? 'mariadb'
+            : $connection->getDriverName();
     }
 
     private function redis(): ?string
