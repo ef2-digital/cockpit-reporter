@@ -9,9 +9,10 @@ return [
     'dsn' => env('MONITORING_DSN'),
 
     /*
-     * The queues to report, as "connection:queue". Empty reports the default queue of the default connection.
+     * The queues to report, as "connection:queue". Empty reports the default queue of the default connection,
+     * unless that connection is sync. False reports no queues, for apps that don't run any.
      */
-    'queues' => array_filter(explode(',', (string) env('MONITORING_QUEUES', ''))),
+    'queues' => ($queues = env('MONITORING_QUEUES')) === false ? false : array_filter(explode(',', (string) $queues)),
 
     /*
      * The composer binary for the daily `composer audit`. The scheduler's PATH is often minimal, so set a full path if needed.

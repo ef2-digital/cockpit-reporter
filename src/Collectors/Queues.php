@@ -16,6 +16,7 @@ class Queues
     {
         return [
             'connection' => config('queue.default'),
+            'disabled' => config('cockpit-reporter.queues') === false,
             'queues' => array_map($this->queue(...), $this->names()),
             'failed_jobs' => $this->failedJobs(),
             'horizon' => $this->horizon(),
@@ -27,7 +28,18 @@ class Queues
      */
     private function names(): array
     {
-        $names = config('cockpit-reporter.queues') ?: [config('queue.default')];
+        $names = config('cockpit-reporter.queues');
+
+        if ($names === false) {
+            return [];
+        }
+
+        // A sync or null connection never holds jobs, so there's nothing to measure...
+        if (! $names && in_array(config('queue.default'), ['sync', 'null'], true)) {
+            return [];
+        }
+
+        $names = $names ?: [config('queue.default')];
 
         return array_map(function (string $name) {
             [$connection, $queue] = array_pad(explode(':', trim($name), 2), 2, null);

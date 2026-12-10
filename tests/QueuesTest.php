@@ -46,3 +46,27 @@ it('reports the queues named in the config', function () {
 
     expect(collect((new Queues)()['queues'])->pluck('queue')->all())->toBe(['emails', 'default']);
 });
+
+it('reports no queues when they are turned off', function () {
+    config(['cockpit-reporter.queues' => false]);
+
+    expect((new Queues)())->toMatchArray(['disabled' => true, 'queues' => []]);
+});
+
+it('skips the default queue when the connection is sync', function () {
+    config(['queue.default' => 'sync']);
+
+    expect((new Queues)())->toMatchArray(['disabled' => false, 'queues' => []]);
+});
+
+it('reads false from the environment as turned off', function () {
+    putenv('MONITORING_QUEUES=false');
+
+    expect((require __DIR__.'/../config/cockpit-reporter.php')['queues'])->toBeFalse();
+
+    putenv('MONITORING_QUEUES=redis:default,redis:emails');
+
+    expect((require __DIR__.'/../config/cockpit-reporter.php')['queues'])->toBe(['redis:default', 'redis:emails']);
+
+    putenv('MONITORING_QUEUES');
+});

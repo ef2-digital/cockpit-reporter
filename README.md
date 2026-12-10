@@ -26,7 +26,7 @@ All optional:
 
 | Variable | Default | |
 | --- | --- | --- |
-| `MONITORING_QUEUES` | the default queue | Queues to report, as `connection:queue`, comma-separated. For example `redis:default,redis:emails`. |
+| `MONITORING_QUEUES` | the default queue | Queues to report, as `connection:queue`, comma-separated. For example `redis:default,redis:emails`. Set `false` for an app that runs no queues. With a `sync` connection no queue is reported. |
 | `MONITORING_COMPOSER` | `composer` | The composer binary for the daily `composer audit`. The scheduler often has a minimal `PATH`, so use a full path when needed. |
 
 Publish the config file with `php artisan vendor:publish --tag=cockpit-reporter-config`.
