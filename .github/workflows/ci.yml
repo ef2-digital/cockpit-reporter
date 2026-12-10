@@ -48,8 +48,11 @@ jobs:
                   php: ${{ matrix.php }}
                   coverage: none
 
-            # Each row pins its own Laravel version (composer.lock is not committed)...
+            # Each row pins its own Laravel version (composer.lock is not committed). Every Laravel 11
+            # release has open advisories now that it's out of security support, and Composer refuses
+            # those by default; apps on 11 still need the reporter, so that row allows them...
             - run: |
+                  if [ "${{ matrix.laravel }}" = "11" ]; then composer config audit.block-insecure false; fi
                   composer require --no-update --no-interaction "illuminate/contracts:^${{ matrix.laravel }}.0" "orchestra/testbench:^${{ matrix.testbench }}.0"
                   composer update --no-interaction --no-progress --with-all-dependencies
 

@@ -10,7 +10,7 @@
     },
     "require-dev": {
         "larastan/larastan": "^3.0",
-        "laravel/horizon": "^5.52",
+        "laravel/horizon": "^5.21",
         "laravel/pint": "^1.0",
         "orchestra/testbench": "^9.0|^10.0|^11.0",
         "pestphp/pest": "^3.0|^4.0"
