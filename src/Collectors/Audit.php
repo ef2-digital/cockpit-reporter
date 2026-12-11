@@ -25,7 +25,7 @@ class Audit
         }
 
         return [
-            'advisories' => collect($audit['advisories'] ?? [])->flatten(1)->map(fn (array $advisory) => [
+            'advisories' => collect((array) ($audit['advisories'] ?? []))->flatten(1)->map(fn (array $advisory) => [
                 'package' => $advisory['packageName'],
                 'title' => $advisory['title'],
                 'cve' => $advisory['cve'] ?? null,

@@ -5,6 +5,7 @@ namespace HappyHorizon\Cockpit\Reporter\Collectors;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
+use Predis\Client;
 use Throwable;
 
 class Services
@@ -18,7 +19,7 @@ class Services
 
                 return Cache::get('cockpit-reporter:cache-check') === $value;
             }),
-            'redis' => extension_loaded('redis') || class_exists(\Predis\Client::class)
+            'redis' => extension_loaded('redis') || class_exists(Client::class)
                 ? $this->check(fn () => (bool) Redis::connection()->ping())
                 : null,
         ];
