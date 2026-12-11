@@ -2,6 +2,8 @@
 
 namespace HappyHorizon\Cockpit\Reporter\Collectors;
 
+use Barryvdh\Debugbar\ServiceProvider;
+
 /**
  * Raw settings only: Cockpit decides which values are a problem in which environment.
  */
@@ -28,7 +30,7 @@ class Configuration
      */
     private function debugbarEnabled(): bool
     {
-        if (! class_exists(\Barryvdh\Debugbar\ServiceProvider::class)) {
+        if (! class_exists(ServiceProvider::class)) {
             return false;
         }
 
