@@ -6,6 +6,7 @@ use HappyHorizon\Cockpit\Reporter\Dsn;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Throwable;
@@ -89,7 +90,8 @@ class DeployCommand extends Command
 
     private function reason(Response $response): string
     {
-        $errors = collect($response->json('errors', []))->flatten()->implode(' ');
+        $errors = $response->json('errors');
+        $errors = is_array($errors) ? implode(' ', Arr::flatten($errors)) : '';
 
         return $errors ?: ($response->json('message') ?? $response->body());
     }
