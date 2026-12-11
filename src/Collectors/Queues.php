@@ -2,10 +2,13 @@
 
 namespace HappyHorizon\Cockpit\Reporter\Collectors;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Laravel\Horizon\Contracts\MasterSupervisorRepository;
+use Laravel\Horizon\Contracts\SupervisorRepository;
 use Throwable;
 
 class Queues
@@ -29,11 +32,11 @@ class Queues
     {
         $names = config('cockpit-reporter.queues') ?: [config('queue.default')];
 
-        return array_map(function (string $name) {
-            [$connection, $queue] = array_pad(explode(':', trim($name), 2), 2, null);
+        return array_values(array_map(function (string $name) {
+            $parts = explode(':', trim($name), 2);
 
-            return [$connection, $queue ?? config("queue.connections.{$connection}.queue", 'default')];
-        }, $names);
+            return [$parts[0], $parts[1] ?? config()->string("queue.connections.{$parts[0]}.queue", 'default')];
+        }, $names));
     }
 
     private function queue(array $name): array
@@ -80,7 +83,7 @@ class Queues
         ];
     }
 
-    private function failedTable(): ?\Illuminate\Database\Query\Builder
+    private function failedTable(): ?Builder
     {
         if (! in_array(config('queue.failed.driver'), ['database', 'database-uuids'], true)) {
             return null;
@@ -95,12 +98,13 @@ class Queues
 
     private function horizon(): ?array
     {
-        if (! class_exists(\Laravel\Horizon\Horizon::class)) {
+        // Bound rather than installed: an app can leave Horizon's service provider out...
+        if (! app()->bound(MasterSupervisorRepository::class)) {
             return null;
         }
 
-        $masters = collect(app(\Laravel\Horizon\Contracts\MasterSupervisorRepository::class)->all());
-        $supervisors = collect(app(\Laravel\Horizon\Contracts\SupervisorRepository::class)->all());
+        $masters = collect(app(MasterSupervisorRepository::class)->all());
+        $supervisors = collect(app(SupervisorRepository::class)->all());
 
         $status = match (true) {
             $masters->isEmpty() => 'inactive',
