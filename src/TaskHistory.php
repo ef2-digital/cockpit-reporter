@@ -77,9 +77,14 @@ class TaskHistory
 
     /**
      * A background task finishes in another process, which only knows when it started from the cache (to the second).
+     * When runs may overlap, a newer run can have replaced that start, so the duration is left unknown.
      */
     private function msSinceStart(Event $task): ?int
     {
+        if (! $task->withoutOverlapping) {
+            return null;
+        }
+
         $started = self::get($task)['last_started_at'] ?? null;
 
         return $started === null ? null : (int) Carbon::parse($started)->diffInMilliseconds(now(), absolute: true);

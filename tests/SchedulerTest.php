@@ -34,7 +34,7 @@ it('tells tasks with the same name apart by their schedule', function () {
 
 it('keeps a background task running until it has finished', function () {
     $this->freezeSecond();
-    $task = app(Schedule::class)->command('inspire')->name('import-feeds')->everyMinute()->runInBackground();
+    $task = app(Schedule::class)->command('inspire')->name('import-feeds')->everyMinute()->withoutOverlapping()->runInBackground();
     $report = fn () => collect((new Scheduler)())->keyBy('name')['import-feeds'];
 
     event(new ScheduledTaskStarting($task));
@@ -47,4 +47,18 @@ it('keeps a background task running until it has finished', function () {
     event(new ScheduledBackgroundTaskFinished($task));
 
     expect($report())->toMatchArray(['status' => 'succeeded', 'duration_ms' => 3000]);
+});
+
+it('leaves the duration of a background task unknown when its runs may overlap', function () {
+    $this->freezeSecond();
+    $task = app(Schedule::class)->command('inspire')->name('import-feeds')->everyMinute()->runInBackground();
+    $report = fn () => collect((new Scheduler)())->keyBy('name')['import-feeds'];
+
+    event(new ScheduledTaskStarting($task));
+    $this->travel(1)->minutes();
+    event(new ScheduledTaskStarting($task));
+    $task->exitCode = 0;
+    event(new ScheduledBackgroundTaskFinished($task));
+
+    expect($report())->toMatchArray(['status' => 'succeeded', 'duration_ms' => null]);
 });
