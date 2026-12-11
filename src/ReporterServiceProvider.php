@@ -2,6 +2,7 @@
 
 namespace HappyHorizon\Cockpit\Reporter;
 
+use HappyHorizon\Cockpit\Reporter\Commands\DeployCommand;
 use HappyHorizon\Cockpit\Reporter\Commands\ReportCommand;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
@@ -15,7 +16,7 @@ class ReporterServiceProvider extends PackageServiceProvider
         $package
             ->name('cockpit-reporter')
             ->hasConfigFile()
-            ->hasCommand(ReportCommand::class);
+            ->hasCommands([ReportCommand::class, DeployCommand::class]);
     }
 
     public function packageBooted(): void
