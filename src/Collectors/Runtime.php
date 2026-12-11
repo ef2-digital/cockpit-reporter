@@ -4,6 +4,7 @@ namespace HappyHorizon\Cockpit\Reporter\Collectors;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
+use Predis\Client;
 use Throwable;
 
 class Runtime
@@ -49,7 +50,7 @@ class Runtime
 
     private function redis(): ?string
     {
-        if (! extension_loaded('redis') && ! class_exists(\Predis\Client::class)) {
+        if (! extension_loaded('redis') && ! class_exists(Client::class)) {
             return null;
         }
 

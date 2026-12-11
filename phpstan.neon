@@ -1,0 +1,19 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - src
+    ignoreErrors:
+        # The report is a loose JSON payload: Cockpit validates its shape, not this package.
+        - identifier: missingType.iterableValue
+        # Laravel 11's queue contract lacks these methods, so the checks are needed there.
+        -
+            identifier: function.alreadyNarrowedType
+            path: src/Collectors/Queues.php
+            count: 2
+        # Horizon is optional and not installed here, so its classes are unknown...
+        -
+            identifiers: [class.notFound, argument.templateType]
+            path: src/Collectors/Queues.php
