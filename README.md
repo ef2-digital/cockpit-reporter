@@ -20,6 +20,22 @@ That's it. The package schedules `php artisan cockpit:report` every minute, so t
 
 Run `php artisan cockpit:report` by hand to check the connection.
 
+### Deploys
+
+Add this to the deploy script or CI job, after the deploy:
+
+```bash
+php artisan cockpit:deploy
+```
+
+It tells Cockpit the environment (`APP_ENV`), the URL (`APP_URL`), the commit (`git rev-parse HEAD`) and the Node version the assets were built with (`node --version`). Node often exists only on the build server, so Cockpit checks this version instead of the one the app declares. When git or node is not available where the command runs, pass the values yourself, or the command leaves them out:
+
+```bash
+php artisan cockpit:deploy --commit="$CI_COMMIT_SHA" --node="$(node --version)"
+```
+
+A wrong DSN or invalid data fails the command. When Cockpit can't be reached, it only warns and exits with 0, so the monitoring never blocks a deploy. Pass `--strict` to fail instead.
+
 ## Settings
 
 All optional:

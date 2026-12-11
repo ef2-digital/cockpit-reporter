@@ -4,13 +4,20 @@ namespace HappyHorizon\Cockpit\Reporter;
 
 final class Dsn
 {
+    public readonly string $endpoint;
+
+    public readonly string $deploysEndpoint;
+
     public function __construct(
         public readonly string $token,
-        public readonly string $endpoint,
-    ) {}
+        string $url,
+    ) {
+        $this->endpoint = "{$url}/api/reports";
+        $this->deploysEndpoint = "{$url}/api/deploys";
+    }
 
     /**
-     * Reads a DSN like https://<token>@cockpit.example.com into the token and the reports endpoint.
+     * Reads a DSN like https://<token>@cockpit.example.com into the token and Cockpit's URL.
      */
     public static function parse(?string $dsn): ?self
     {
@@ -25,7 +32,7 @@ final class Dsn
 
         return new self(
             rawurldecode($parts['user']),
-            "{$parts['scheme']}://{$parts['host']}{$port}{$path}/api/reports",
+            "{$parts['scheme']}://{$parts['host']}{$port}{$path}",
         );
     }
 }
