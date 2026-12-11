@@ -4,6 +4,7 @@ use HappyHorizon\Cockpit\Reporter\Collectors\Queues;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 it('reports pending jobs, the oldest one and failed jobs', function () {
@@ -51,6 +52,13 @@ it('reports no queues when they are turned off', function () {
     config(['cockpit-reporter.queues' => false]);
 
     expect((new Queues)())->toMatchArray(['disabled' => true, 'queues' => []]);
+});
+
+it('reads nothing about queues when they are turned off', function () {
+    config(['cockpit-reporter.queues' => false]);
+    Schema::drop('failed_jobs');
+
+    expect((new Queues)())->toMatchArray(['disabled' => true, 'failed_jobs' => null, 'horizon' => null]);
 });
 
 it('skips the default queue when the connection is sync', function () {

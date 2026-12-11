@@ -17,9 +17,20 @@ class Queues
 
     public function __invoke(): array
     {
+        // An app without queues may not have a failed_jobs table either, so read nothing...
+        if (config('cockpit-reporter.queues') === false) {
+            return [
+                'connection' => config('queue.default'),
+                'disabled' => true,
+                'queues' => [],
+                'failed_jobs' => null,
+                'horizon' => null,
+            ];
+        }
+
         return [
             'connection' => config('queue.default'),
-            'disabled' => config('cockpit-reporter.queues') === false,
+            'disabled' => false,
             'queues' => array_map($this->queue(...), $this->names()),
             'failed_jobs' => $this->failedJobs(),
             'horizon' => $this->horizon(),
@@ -32,10 +43,6 @@ class Queues
     private function names(): array
     {
         $names = config('cockpit-reporter.queues');
-
-        if ($names === false) {
-            return [];
-        }
 
         // A sync or null connection never holds jobs, so there's nothing to measure...
         if (! $names && in_array(config('queue.default'), ['sync', 'null'], true)) {
