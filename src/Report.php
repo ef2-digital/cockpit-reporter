@@ -27,6 +27,7 @@ class Report
             'environment' => config('app.env'),
             'url' => config('app.url'),
             'reported_at' => now()->toIso8601String(),
+            'maintenance' => app()->isDownForMaintenance(),
             'runtime' => $this->collect(Runtime::class),
             'scheduler' => $this->collect(Scheduler::class),
             'queues' => $this->collect(Queues::class),

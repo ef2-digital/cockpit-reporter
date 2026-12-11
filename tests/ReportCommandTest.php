@@ -47,6 +47,16 @@ it('sends the packages and composer audit once a day', function () {
         ->and($reports[1])->not->toHaveKeys(['packages', 'audit']);
 });
 
+it('skips composer audit when composer is turned off', function () {
+    config(['cockpit-reporter.composer' => false]);
+
+    $this->artisan('cockpit:report')->assertSuccessful();
+
+    Process::assertNothingRan();
+    Http::assertSent(fn (Request $request) => $request['audit'] === ['disabled' => true]
+        && array_key_exists('packages', $request->data()));
+});
+
 it('fails without a DSN', function () {
     config(['cockpit-reporter.dsn' => null]);
 
@@ -62,8 +72,24 @@ it('fails when Cockpit refuses the report', function () {
     $this->artisan('cockpit:report')->assertFailed();
 });
 
-it('schedules itself every minute', function () {
-    $commands = collect(app(Schedule::class)->events())->pluck('command')->implode(' ');
+it('schedules itself every minute, even in maintenance mode', function () {
+    $task = collect(app(Schedule::class)->events())
+        ->first(fn ($task) => str_contains((string) $task->command, ReportCommand::NAME));
 
-    expect($commands)->toContain(ReportCommand::NAME);
+    expect($task->expression)->toBe('* * * * *')
+        ->and($task->runsInMaintenanceMode())->toBeTrue();
+});
+
+it('reports maintenance mode', function () {
+    app()->maintenanceMode()->activate([]);
+
+    $this->artisan('cockpit:report')->assertSuccessful();
+
+    app()->maintenanceMode()->deactivate();
+    $this->artisan('cockpit:report')->assertSuccessful();
+
+    $reports = Http::recorded()->map(fn ($pair) => $pair[0]->data());
+
+    expect($reports[0]['maintenance'])->toBeTrue()
+        ->and($reports[1]['maintenance'])->toBeFalse();
 });
